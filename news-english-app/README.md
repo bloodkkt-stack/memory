@@ -1,5 +1,9 @@
 # 영어 신문 읽기 (The Daily Read)
 
+> **현재 쓰는 버전은 `artifact/index.html` 입니다.** Claude 아티팩트로 올려 Claude 앱에서 열며, 분석은 Claude 구독(Max 등) 사용량으로 처리됩니다. API 키와 별도 요금이 없습니다.
+> 아래 내용은 Claude API 키로 동작하는 이전 Next.js 버전의 설명이며, API를 쓰지 않기로 해서 더 이상 배포 대상이 아닙니다(Render 배포 설정은 삭제).
+
+
 영어 신문(주로 New York Times International Edition)을 스마트폰으로 찍으면 Claude 가 기사를 읽고
 **한국어 번역 · 문장별 해설 · 쟁점과 배경 · 단어장 · 활용 예문**을 만들어 저장해 주는 개인용 학습 앱입니다.
 
