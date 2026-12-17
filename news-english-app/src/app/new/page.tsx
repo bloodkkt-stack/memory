@@ -47,6 +47,11 @@ export default function NewArticle() {
   const [detection, setDetection] = useState<Detection | null>(null);
   const [picked, setPicked] = useState(0);
   const [tiles, setTiles] = useState(true);
+  const [fast, setFast] = useState(false);
+  /** 마지막으로 분석을 시도한 대상(null = 바로 분석). 오류 뒤 다시 시도할 때 쓴다. */
+  const lastTarget = useRef<DetectedArticle | null>(null);
+  /** 전송용으로 변환한 사진. 기사를 고르는 동안 미리 만들어 두어 분석 버튼을 누르면 바로 전송한다. */
+  const prepared = useRef(new Map<string, Promise<Prepared[]>>());
   const [crop, setCrop] = useState<Photo | null>(null);
   const [fileError, setFileError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -56,6 +61,7 @@ export default function NewArticle() {
 
   useEffect(() => {
     getDraft().then(setPhotos, () => setPhotos([]));
+    setFast(localStorage.getItem("nea:fast") === "1");
     return () => abort.current?.abort();
   }, []);
 
@@ -84,10 +90,20 @@ export default function NewArticle() {
       return next;
     });
 
-  const prepare = async (withTiles: boolean): Promise<Prepared[]> => {
-    const out: Prepared[] = [];
-    for (const [i, p] of (photos ?? []).entries()) out.push(...(await prepareForAnalysis(p.blob, i, withTiles)));
-    return out;
+  const prepare = (withTiles: boolean): Promise<Prepared[]> => {
+    const key = `${withTiles}:${(photos ?? []).map((p) => p.id).join(",")}`;
+    let job = prepared.current.get(key);
+    if (!job) {
+      job = (async () => {
+        const out: Prepared[] = [];
+        for (const [i, p] of (photos ?? []).entries()) out.push(...(await prepareForAnalysis(p.blob, i, withTiles)));
+        return out;
+      })();
+      prepared.current.clear();
+      prepared.current.set(key, job);
+      job.catch(() => prepared.current.delete(key));
+    }
+    return job;
   };
   const fail = (kind: "detect" | "analyze", e: unknown) => {
     if (e instanceof ApiError && e.code === "aborted") return setPhase({ name: detection ? "select" : "photos" });
@@ -108,12 +124,15 @@ export default function NewArticle() {
       setDetection(d);
       setPicked(0);
       setPhase({ name: "select" });
+      // 사용자가 기사를 고르는 동안 분석용 사진을 미리 만들어 둔다.
+      if (d.articles.length) void prepare(tiles).catch(() => {});
     } catch (e) {
       fail("detect", e);
     }
   };
 
-  const analyze = async (target: DetectedArticle) => {
+  const analyze = async (target: DetectedArticle | null) => {
+    lastTarget.current = target;
     const since = Date.now();
     abort.current = new AbortController();
     setPhase({ name: "working", kind: "analyze", step: "사진을 준비하는 중", chars: 0, since });
@@ -122,7 +141,7 @@ export default function NewArticle() {
       setPhase({ name: "working", kind: "analyze", step: "AI 가 기사를 읽는 중", chars: 0, since });
       const { analysis, model } = await analyzeArticle(
         images,
-        { headline: target.headline, location: target.location },
+        { headline: target?.headline ?? "", location: target?.location ?? "", fast },
         abort.current.signal,
         (chars) => setPhase({ name: "working", kind: "analyze", step: "학습 자료를 작성하는 중", chars, since }),
       );
@@ -138,6 +157,19 @@ export default function NewArticle() {
   const ready = !!st.status?.apiKeyConfigured && (!st.status.authRequired || st.status.authed);
   const working = phase.name === "working";
   const target = detection?.articles[picked];
+
+  const options = (
+    <div className="stack" style={{ gap: 6 }}>
+      <label className="row small" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
+        <input type="checkbox" checked={fast} onChange={(e) => { setFast(e.target.checked); localStorage.setItem("nea:fast", e.target.checked ? "1" : "0"); }} />
+        <span className="grow">빠른 분석 (결과가 더 빨리 나오지만 해설이 덜 꼼꼼할 수 있음)</span>
+      </label>
+      <label className="row small" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
+        <input type="checkbox" checked={tiles} onChange={(e) => setTiles(e.target.checked)} />
+        <span className="grow">작은 글자가 잘 읽히게 큰 사진은 확대 조각을 함께 전송 (권장, 전송량·요금 증가)</span>
+      </label>
+    </div>
+  );
 
   return (
     <div className="stack">
@@ -174,12 +206,14 @@ export default function NewArticle() {
 
       {photos.length > 0 && phase.name === "photos" && (
         <section className="card stack">
-          <h2 style={{ fontSize: "1.05em" }}>2. 기사 찾기</h2>
+          <h2 style={{ fontSize: "1.05em" }}>2. 분석</h2>
+          <button className="btn primary block" disabled={!ready || editing} onClick={() => analyze(null)}>바로 분석 <span className="small" style={{ fontWeight: 400 }}>· 기사 하나만 찍었을 때</span></button>
+          <button className="btn block" disabled={!ready || editing} onClick={detect}>사진에서 기사 찾기 <span className="small muted" style={{ fontWeight: 400 }}>· 여러 기사가 있을 때</span></button>
+          {options}
           <p className="small muted">
             버튼을 누르면 사진이 이 앱의 서버를 거쳐 Anthropic Claude API 로 전송되고, API 사용 요금이 발생합니다
-            (기사 찾기 1회 + 분석 1회). 저장된 결과를 다시 볼 때는 요금이 들지 않습니다.
+            (바로 분석 1회, 기사 찾기를 거치면 2회). 저장된 결과를 다시 볼 때는 요금이 들지 않습니다.
           </p>
-          <button className="btn primary block" disabled={!ready || editing} onClick={detect}>사진에서 기사 찾기</button>
           {!ready && st.status && <p className="small muted">위 안내에 따라 설정을 마치면 버튼이 켜집니다.</p>}
         </section>
       )}
@@ -216,10 +250,7 @@ export default function NewArticle() {
               {target?.completeness === "partial" && (
                 <p className="notice">이 기사는 사진에 일부만 담겼습니다. 그대로 분석하면 보이는 부분만 다루고 누락 경고가 표시됩니다. 나머지 부분을 추가 촬영하면 더 정확합니다.</p>
               )}
-              <label className="row small">
-                <input type="checkbox" checked={tiles} onChange={(e) => setTiles(e.target.checked)} />
-                <span className="grow">작은 글자가 잘 읽히게 큰 사진은 확대 조각을 함께 전송 (권장, 전송량·요금 증가)</span>
-              </label>
+              {options}
               <button className="btn primary block" disabled={!ready || !target} onClick={() => target && analyze(target)}>이 기사 분석하기</button>
             </>
           )}
@@ -242,7 +273,7 @@ export default function NewArticle() {
         <section className="card stack">
           <p className="notice error" role="alert">{phase.message}</p>
           <div className="row">
-            <button className="btn primary grow" disabled={!ready} onClick={() => (phase.kind === "analyze" && target ? analyze(target) : detect())}>
+            <button className="btn primary grow" disabled={!ready} onClick={() => (phase.kind === "analyze" ? analyze(lastTarget.current) : detect())}>
               다시 시도
             </button>
             <button className="btn grow" onClick={() => setPhase({ name: detection ? "select" : "photos" })}>돌아가기</button>

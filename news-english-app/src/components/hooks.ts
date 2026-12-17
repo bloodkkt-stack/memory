@@ -29,11 +29,21 @@ export function useStatus(): { status: Status | null; error: boolean; reload: ()
       (s) => {
         setStatus(s);
         setError(false);
+        sessionStorage.setItem("nea:status", JSON.stringify(s));
       },
       () => setError(true),
     );
   }, []);
-  useEffect(reload, [reload]);
+  useEffect(() => {
+    // 직전에 확인한 상태로 버튼을 먼저 켜 두고, 서버 확인이 끝나면 갱신한다(서버가 최종 판단).
+    try {
+      const cached = sessionStorage.getItem("nea:status");
+      if (cached) setStatus(JSON.parse(cached));
+    } catch {
+      /* 캐시가 없거나 깨졌으면 서버 응답을 기다린다 */
+    }
+    reload();
+  }, [reload]);
   return { status, error, reload };
 }
 

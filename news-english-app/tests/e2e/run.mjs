@@ -410,6 +410,27 @@ try {
     await page.getByRole("alert").getByText("사진에서 지정된 기사를 찾을 수 없습니다").waitFor();
     await page.getByRole("button", { name: "돌아가기" }).click();
   });
+  await step("바로 분석: 기사 찾기를 건너뛰고 한 번의 요청으로 저장까지 된다 (빠른 분석 옵션 포함)", async () => {
+    mock.state.mode = "ok";
+    await page.goto(app.url + "/new");
+    await page.getByLabel("빠른 분석").check();
+    const n = mock.state.requests.length;
+    await page.getByRole("button", { name: "바로 분석" }).click();
+    await page.waitForURL("**/article?id=*");
+    await page.locator("#headline .en").getByText("Port city chafes").waitFor();
+    eq(mock.state.requests.length - n, 1, "API 호출 수");
+    const r = mock.state.requests.at(-1);
+    eq(r.kind, "analyze", "종류");
+    eq(r.effort, "medium", "빠른 분석 effort");
+    assert(r.texts.at(-1).includes("가장 크게, 중심에 찍힌 기사 하나만"), "바로 분석 지시");
+    await page.goto(app.url);
+    await page.getByTestId("gallery-input").setInputFiles(sample);
+    await page.waitForURL("**/new");
+    await page.getByLabel("빠른 분석").uncheck();
+    await page.getByRole("button", { name: "사진에서 기사 찾기" }).click();
+    await page.getByRole("radio").first().waitFor();
+    eq(mock.state.requests.at(-1).effort, "low", "기사 찾기 effort");
+  });
   await step("분석 중 취소할 수 있다", async () => {
     mock.state.mode = "slow";
     await page.getByRole("button", { name: "이 기사 분석하기" }).click();
@@ -440,7 +461,7 @@ try {
     await page.getByRole("button", { name: "기사 삭제" }).click();
     await page.waitForURL("**/library");
     await page.goto(app.url + "/vocab");
-    await page.getByText("전체 14개").waitFor();
+    await page.getByText("전체 21개").waitFor();
   });
 
   console.log("[5] 서버 보안·설정");
@@ -479,7 +500,6 @@ try {
   });
   await step("이미지가 아닌 업로드(415), 제목 없는 분석(400), 다른 출처(403)를 거부한다", async () => {
     eq((await post(app.url, "/api/detect", { file: Buffer.from("<html>not image</html>") })).status, 415, "형식 검사");
-    eq((await post(app.url, "/api/analyze")).status, 400, "기사 미선택");
     eq((await post(app.url, "/api/detect", { headers: { Origin: "https://evil.example" } })).status, 403, "출처 검사");
     const big = Buffer.concat([jpeg, Buffer.alloc(5 * 1024 * 1024 + 10)]);
     eq((await post(app.url, "/api/detect", { file: big })).status, 413, "용량 제한");
@@ -517,6 +537,25 @@ try {
       eq(codes.join(","), "200,200,429", "상태 코드");
     } finally {
       limited.child.kill();
+    }
+  });
+
+  await step("서비스 워커 설치 후에는 오프라인에서도 저장된 기사를 볼 수 있다", async () => {
+    await page.goto(app.url + "/library");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.reload();
+    await page.locator(".item-title").first().waitFor();
+    await page.waitForTimeout(1500); // 다른 화면의 프리페치가 캐시에 들어갈 시간
+    await ctx.setOffline(true);
+    try {
+      await page.goto(app.url + "/library");
+      await page.locator(".item-title").first().click();
+      await page.locator("#headline .en").getByText("Port city chafes").waitFor();
+      await page.goto(app.url + "/vocab");
+      await page.getByText(/전체 \d+개/).waitFor();
+    } finally {
+      await ctx.setOffline(false);
     }
   });
 

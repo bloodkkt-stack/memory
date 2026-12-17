@@ -20,6 +20,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, []);
+  useEffect(() => {
+    // 앱 화면을 기기에 캐시해 다음 실행부터 바로 뜨게 한다(개발 모드에서는 끈다).
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }, []);
   const active = (href: string) => (href === "/" ? path === "/" || path.startsWith("/new") : path.startsWith(href));
   return (
     <>

@@ -95,13 +95,13 @@ export async function detectArticles(images: Prepared[], signal: AbortSignal, on
 
 export async function analyzeArticle(
   images: Prepared[],
-  target: { headline: string; location: string },
+  target: { headline: string; location: string; fast: boolean },
   signal: AbortSignal,
   onProgress: (chars: number) => void,
 ): Promise<{ analysis: Analysis; model: string }> {
   let result: { analysis: Analysis; model: string } | null = null;
   try {
-    await stream(await fetch("/api/analyze", { method: "POST", body: form(images, target), signal }), (e) => {
+    await stream(await fetch("/api/analyze", { method: "POST", body: form(images, { headline: target.headline, location: target.location, fast: target.fast ? "1" : "0" }), signal }), (e) => {
       if (e.type === "progress") onProgress(Number(e.chars));
       if (e.type === "result") result = { analysis: AnalysisSchema.parse(e.data), model: String(e.model ?? "") };
     });

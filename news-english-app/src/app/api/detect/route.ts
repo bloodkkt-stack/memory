@@ -19,7 +19,7 @@ export async function POST(req: Request) {
           { type: "text", text: "위 사진에 실린 영어 신문 기사를 찾아 목록으로 만들어 주세요." },
         ],
         maxTokens: 8000,
-        effort: "medium",
+        effort: "low", // 제목만 찾는 단순한 작업이라 가장 빠른 설정을 쓴다
         signal,
         onProgress: (chars) => send({ type: "progress", chars }),
       });
