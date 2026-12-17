@@ -1,0 +1,101 @@
+{
+  "headline": {
+    "original": "Port city chafes at new shipping rules",
+    "translation": "새 해운 규정에 불만을 품은 항구 도시",
+    "expressions": [
+      { "expression": "chafe at", "meaning": "~에 불만을 느끼다, 못마땅해하다", "note": "원래 '쓸려서 따갑다'는 뜻에서 나온 비유" },
+      { "expression": "shipping rules", "meaning": "해운 규정", "note": "" }
+    ],
+    "explanation": "제목이라 관사 A 가 생략되었다. (A) port city chafes at … 로 읽으면 된다."
+  },
+  "subheadings": [
+    {
+      "original": "Merchants say emission caps were rushed through at the expense of small operators",
+      "translation": "상인들은 배출 상한제가 소규모 업체를 희생시키며 졸속 처리됐다고 말한다",
+      "expressions": [
+        { "expression": "rush through", "meaning": "(법안 등을) 서둘러 통과시키다", "note": "" },
+        { "expression": "at the expense of", "meaning": "~을 희생시키면서", "note": "" }
+      ],
+      "explanation": ""
+    }
+  ],
+  "photos": [
+    {
+      "captionOriginal": "Cargo cranes stand idle at the harbor of Marlow Bay on Tuesday.",
+      "captionTranslation": "화요일 말로 베이 항구에 화물 크레인들이 멈춰 서 있다.",
+      "expressions": [{ "expression": "stand idle", "meaning": "가동되지 않고 서 있다", "note": "" }],
+      "observations": "부두에 크레인 세 대가 서 있고 선박은 보이지 않는다.",
+      "interpretation": "멈춰 선 크레인을 보여 줌으로써 규정이 항구 경제를 위축시킨다는 상인들의 우려를 시각적으로 강조한다."
+    }
+  ],
+  "sections": [
+    {
+      "heading": "규정 도입과 상인들의 반발",
+      "original": "Shop owners along the waterfront, who have long relied on visiting crews, say the rules have taken up most of the council's attention … while their sales dwindle.",
+      "isExcerpt": true,
+      "translation": "오랫동안 기항 선원들에게 의존해 온 부둣가 상점 주인들은, 자신들의 매출이 줄어드는 동안 그 규정이 시의회의 관심 대부분을 차지해 버렸다고 말한다.",
+      "expressions": [
+        { "expression": "rely on", "meaning": "~에 의존하다", "note": "" },
+        { "expression": "take up", "meaning": "(시간·관심을) 차지하다", "note": "" },
+        { "expression": "dwindle", "meaning": "점점 줄어들다", "note": "" }
+      ],
+      "grammar": "주어 Shop owners 와 동사 say 사이에 관계절 who have long relied on visiting crews 가 삽입되어 있다.",
+      "explanation": "새 규정 논의에 밀려 상인들의 어려움이 뒷전이 됐다는 불만을 전한다."
+    },
+    {
+      "heading": "시 당국의 입장",
+      "original": "\"Cleaner air is not optional,\" the harbor commissioner said.",
+      "isExcerpt": false,
+      "translation": "\"깨끗한 공기는 선택 사항이 아닙니다\"라고 항만 위원장이 말했다.",
+      "expressions": [{ "expression": "optional", "meaning": "선택적인", "note": "" }],
+      "grammar": "",
+      "explanation": "당국은 환경 보호가 양보할 수 없는 목표라는 입장이다."
+    }
+  ],
+  "fiveW": {
+    "who": "말로 베이 시의회와 부둣가 상인들",
+    "what": "선박 배출 상한 규정 도입",
+    "why": "대기 오염을 줄이기 위해",
+    "how": "입항 선박의 배출량을 제한하는 조례를 통과시켜"
+  },
+  "keyIssues": [
+    {
+      "title": "환경 규제와 지역 경제의 충돌",
+      "articleSays": "상인들은 매출 감소를, 시 당국은 대기 질 개선을 내세운다.",
+      "aiCommentary": "항만 도시에서 환경 규제를 둘러싼 이런 갈등은 흔한 유형이다."
+    }
+  ],
+  "viewpoints": [
+    { "side": "상인", "argument": "규정이 졸속으로 도입돼 생계를 위협한다", "basis": "기항 선박 감소로 매출이 줄었다는 증언" },
+    { "side": "시 당국", "argument": "대기 질 개선은 미룰 수 없다", "basis": "항만 위원장의 발언" }
+  ],
+  "claims": [
+    { "statement": "배출 상한 규정이 시행되었다", "kind": "confirmed_fact", "attribution": "" },
+    { "statement": "규정 때문에 매출이 줄었다", "kind": "claim", "attribution": "부둣가 상점 주인들" },
+    { "statement": "일부 선사가 다른 항구로 옮길 것을 검토 중이다", "kind": "anonymous_source", "attribution": "익명의 업계 관계자" }
+  ],
+  "background": [{ "term": "emission cap", "kind": "정책", "explanation": "배출량에 상한선을 두는 규제 방식이다." }],
+  "dataTable": null,
+  "summary": "가상의 항구 도시 말로 베이가 선박 배출 상한 규정을 도입했다. 부둣가 상인들은 기항 선박이 줄어 매출이 감소했다고 반발한다. 시 당국은 대기 질 개선이 필수라고 맞선다.",
+  "keyMessage": "환경 규제의 필요성과 지역 상권의 생계가 충돌하고 있다.",
+  "vocabulary": [
+    { "word": "chafe", "partOfSpeech": "동사", "meaning": "불만을 느끼다", "context": "Port city chafes at new shipping rules", "forms": "" },
+    { "word": "dwindle", "partOfSpeech": "동사", "meaning": "점점 줄어들다", "context": "while their sales dwindle", "forms": "" },
+    { "word": "commissioner", "partOfSpeech": "명사", "meaning": "위원장, 위원", "context": "the harbor commissioner said", "forms": "" },
+    { "word": "idle", "partOfSpeech": "형용사", "meaning": "가동되지 않는", "context": "Cargo cranes stand idle", "forms": "" }
+  ],
+  "extraVocabulary": [{ "word": "levy", "partOfSpeech": "명사/동사", "meaning": "부과금; 부과하다", "note": "규제 기사에 자주 나옴" }],
+  "phrases": [
+    { "expression": "chafe at", "type": "구동사", "meaning": "~에 불만을 느끼다", "context": "새 규정에 대한 도시의 불만" },
+    { "expression": "at the expense of", "type": "숙어", "meaning": "~을 희생시키면서", "context": "소규모 업체를 희생시키며" },
+    { "expression": "take up", "type": "구동사", "meaning": "차지하다", "context": "시의회의 관심을 차지하다" }
+  ],
+  "examples": [
+    { "expression": "chafe at", "english": "Our suppliers chafe at the new payment terms.", "korean": "우리 공급업체들은 새 결제 조건에 불만을 느끼고 있습니다." },
+    { "expression": "at the expense of", "english": "We should not cut costs at the expense of safety.", "korean": "안전을 희생시키면서 비용을 줄여서는 안 됩니다." }
+  ],
+  "warnings": ["[기사 일부 누락] 기사가 'Continued on Page 4' 로 이어집니다. 4면을 추가로 촬영하면 나머지를 분석할 수 있습니다."],
+  "source": { "publication": "The Example Times", "publicationDate": null, "author": "Jane Roe", "completeness": "partial" },
+  "category": "경제",
+  "recognizedText": "Port city chafes at new shipping rules\nMerchants say emission caps were rushed through at the expense of small operators\nBy Jane Roe\nShop owners along the waterfront, who have long relied on visiting crews, say the rules have taken up most of the council's attention [판독 불가] while their sales dwindle.\n\"Cleaner air is not optional,\" the harbor commissioner said.\n[기사 일부 누락]"
+}

@@ -1,0 +1,19 @@
+{
+  "articles": [
+    {
+      "headline": "Port city chafes at new shipping rules",
+      "headlineKo": "새 해운 규정에 불만을 품은 항구 도시",
+      "summaryKo": "가상의 항구 도시 상인들이 새 선박 배출 규정에 반발한다는 기사",
+      "location": "사진 1 왼쪽",
+      "completeness": "complete"
+    },
+    {
+      "headline": "Solar start-up breaks into the grid market [판독 불가]",
+      "headlineKo": "태양광 스타트업, 전력망 시장에 진입 [판독 불가]",
+      "summaryKo": "태양광 스타트업의 전력망 사업 진출 기사 (오른쪽이 잘림)",
+      "location": "사진 1 오른쪽",
+      "completeness": "partial"
+    }
+  ],
+  "warnings": ["오른쪽 기사는 사진 가장자리에서 잘렸습니다. 전체를 보려면 오른쪽 단을 추가로 촬영해 주세요."]
+}
