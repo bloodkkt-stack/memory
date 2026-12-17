@@ -6,6 +6,8 @@ export const SESSION_COOKIE = "nea_session";
 
 const password = () => process.env.APP_PASSWORD?.trim() ?? "";
 export const authRequired = () => password().length > 0;
+/** 공개 배포(REQUIRE_PASSWORD=1)인데 비밀번호가 없는 상태. 이때는 AI 호출을 모두 막는다. */
+export const passwordMissing = () => (process.env.REQUIRE_PASSWORD ?? "").trim() === "1" && !authRequired();
 
 export function sessionToken(): string {
   return createHmac("sha256", password()).update("news-english-app/session/v1").digest("hex");
@@ -76,6 +78,13 @@ function checkOrigin(req: Request) {
 /** AI 를 호출하는 모든 API 의 공통 관문: 출처 확인 → 로그인 → 키 확인 → 요청 수 제한 */
 export function guardAi(req: Request) {
   checkOrigin(req);
+  if (passwordMissing())
+    throw new UserFacingError(
+      "서버에 앱 비밀번호(APP_PASSWORD)가 설정되지 않아 AI 분석이 꺼져 있습니다. 배포 설정에서 APP_PASSWORD 를 추가해 주세요.",
+      503,
+      "no_password",
+      false,
+    );
   if (!isAuthed(req)) throw new UserFacingError("로그인이 필요합니다.", 401, "unauthorized", false);
   if (!config().hasKey)
     throw new UserFacingError(

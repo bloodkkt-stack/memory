@@ -49,7 +49,7 @@ function Article() {
     const i = FONT_STEPS.reduce((best, s, k) => (Math.abs(s - readFont()) < Math.abs(FONT_STEPS[best] - readFont()) ? k : best), 0);
     applyFont(FONT_STEPS[Math.min(FONT_STEPS.length - 1, Math.max(0, i + dir))]);
   };
-  const canAsk = !!st.status?.apiKeyConfigured && (!st.status.authRequired || st.status.authed);
+  const canAsk = !!st.status?.apiKeyConfigured && !st.status.passwordMissing && (!st.status.authRequired || st.status.authed);
 
   return (
     <SearchContext.Provider value={searching ? query : ""}>

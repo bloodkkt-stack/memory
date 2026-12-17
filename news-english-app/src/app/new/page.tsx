@@ -154,7 +154,7 @@ export default function NewArticle() {
   };
 
   if (!photos) return <p className="muted">불러오는 중…</p>;
-  const ready = !!st.status?.apiKeyConfigured && (!st.status.authRequired || st.status.authed);
+  const ready = !!st.status?.apiKeyConfigured && !st.status.passwordMissing && (!st.status.authRequired || st.status.authed);
   const working = phase.name === "working";
   const target = detection?.articles[picked];
 

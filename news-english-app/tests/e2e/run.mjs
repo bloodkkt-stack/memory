@@ -528,6 +528,20 @@ try {
     eq(st.authed, true, "로그인 상태");
     await c3.close();
   });
+  await step("공개 배포 모드(REQUIRE_PASSWORD=1)에서 비밀번호가 없으면 AI 호출을 막는다", async () => {
+    const open = startApp(4324, { ANTHROPIC_API_KEY: "sk-ant-api03-test-not-a-real-key", REQUIRE_PASSWORD: "1" });
+    try {
+      await waitFor(open.url);
+      const n = mock.state.requests.length;
+      const res = await post(open.url, "/api/detect");
+      eq(res.status, 503, "상태 코드");
+      eq((await res.json()).code, "no_password", "코드");
+      eq(mock.state.requests.length, n, "가짜 API 호출 수");
+      eq((await (await fetch(open.url + "/api/status")).json()).passwordMissing, true, "상태");
+    } finally {
+      open.child.kill();
+    }
+  });
   await step("요청 수 제한(429)", async () => {
     const limited = startApp(4323, { ANTHROPIC_API_KEY: "sk-ant-api03-test-not-a-real-key", RATE_LIMIT_PER_10MIN: "2" });
     try {

@@ -17,6 +17,17 @@ export function StatusBanner({ status, error, reload }: { status: Status | null;
     );
   if (!status) return null;
 
+  if (status.passwordMissing)
+    return (
+      <div className="notice" role="alert">
+        <b>앱 비밀번호가 설정되지 않았습니다</b>
+        <p className="small" style={{ marginTop: 4 }}>
+          인터넷에 공개된 주소라서, 배포 설정에 <code>APP_PASSWORD</code> 를 추가하기 전에는 AI 분석이 실행되지 않습니다.
+          추가한 뒤 서비스를 다시 배포해 주세요.
+        </p>
+      </div>
+    );
+
   if (status.authRequired && !status.authed)
     return (
       <form

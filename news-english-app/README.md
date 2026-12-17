@@ -34,6 +34,22 @@ API 키는 <https://platform.claude.com> 에서 발급합니다. 키가 없으�
 | `APP_PASSWORD` | 배포 시 권장 | 설정하면 로그인한 브라우저만 AI API 를 호출할 수 있습니다. |
 | `RATE_LIMIT_PER_10MIN` | 아니오 | IP 당 10분간 AI 요청 수. 기본 30. |
 
+### 아이폰에서 쓰도록 배포하기 (Render)
+
+저장소 루트의 `render.yaml` 이 배포 설정입니다. 본인 Render 계정과 Claude API 키가 필요합니다.
+
+1. <https://platform.claude.com> 에서 API 키를 만들고 결제 수단(크레딧)을 등록합니다.
+2. <https://render.com> 에 GitHub 계정으로 가입합니다.
+3. Render 대시보드 → **New** → **Blueprint** → 이 저장소를 연결하고, `render.yaml` 이 있는 브랜치를 고릅니다.
+4. 묻는 값 두 개를 입력합니다: `ANTHROPIC_API_KEY`(1번의 키), `APP_PASSWORD`(직접 정하는 긴 비밀번호).
+5. **Apply** → 몇 분 뒤 `https://news-english-app-xxxx.onrender.com` 주소가 생깁니다.
+6. 아이폰 Safari 로 그 주소를 열고 → 비밀번호 로그인 → 공유 버튼 → **홈 화면에 추가**.
+
+- 무료 플랜은 15분간 요청이 없으면 서버가 잠듭니다. 앱 화면은 캐시되어 바로 뜨지만, 잠든 뒤 첫 분석은 서버가 깨어나는 동안
+  1분 가까이 더 걸릴 수 있습니다. 이게 불편하면 유료 플랜(Starter)으로 바꾸세요.
+- `APP_PASSWORD` 를 비워 두면 AI 분석이 실행되지 않습니다(`REQUIRE_PASSWORD=1`). 남이 내 API 요금을 쓰지 못하게 하는 장치입니다.
+- 브랜치에 새 커밋이 올라가면 Render 가 자동으로 다시 배포합니다.
+
 ### 휴대폰에서 쓰기
 
 아이폰 Safari 의 카메라 촬영은 **HTTPS** 에서만 안정적으로 동작합니다.

@@ -17,6 +17,7 @@ export interface Status {
   model: string;
   authRequired: boolean;
   authed: boolean;
+  passwordMissing?: boolean;
 }
 
 export async function fetchStatus(): Promise<Status> {
